@@ -119,4 +119,14 @@ session_start
 
 ## 6. 실험용 이벤트
 
-- 실험 설계 단계에서 추가 (장바구니 추천 영역 노출·클릭·담기)
+- 장바구니 부족 금액 추천 실험(06 실험 설계서)을 위해 추가. 대조군(A)은 추천 영역이 없어 발생하지 않음
+
+| 이벤트 | 발생 시점 | 주요 event_params / items |
+|---|---|---|
+| view_cart_recommendation | 장바구니에서 추천 영역 노출 (B, C군) | rec_type (`gap_fill`: 부족 금액 맞춤, `interest`: 관심 상품), free_shipping_remaining, items (노출 상품) |
+| select_cart_recommendation | 추천 상품 클릭 | rec_type, items |
+| add_to_cart | 추천 영역에서 담기 | add_source = `cart`, rec_type |
+
+| user_properties 추가 | 설명 |
+|---|---|
+| experiment_variant | 실험 배정 군 (`A`, `B`, `C`), 배정 이후 모든 이벤트에 기록 |

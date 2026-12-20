@@ -14,8 +14,12 @@
 |---|---|---|
 | 월별 KPI | 2025-01 ~ 2026-07 | kpi_monthly |
 | 사전 기간 | 2026-06-22 ~ 2026-08-16 (8주) | events, orders, order_items, returns |
-| 실험 기간 | 2026-08-24 ~ 2026-09-20 (4주, 실험 설계 후 생성) | events, orders, order_items, returns, experiment_assignment |
-| 재구매 관찰 | 2026-09-21 ~ 2026-10-20 (실험 종료 후 30일) | orders, order_items, returns |
+| 실험 기간 | 2026-08-24 ~ 2026-09-20 (4주) | events_exp, orders_exp, order_items_exp, returns_exp, experiment_assignment |
+| 재구매 관찰 | 2026-09-21 ~ 2026-10-20 (실험 종료 후 30일) | orders_exp, order_items_exp, returns_exp (이벤트 없음) |
+
+- 실험 기간 데이터는 사전 기간과 섞이지 않게 `_exp` 테이블로 따로 둠 (컬럼 구조는 사전 기간 테이블과 같음). 생성: `notebooks/01b_generate_experiment_data.ipynb`
+- 실험 기간 주문 번호는 `E`로 시작 (사전 기간 `T`), 반품 번호는 `ER`로 시작
+- users는 실험 데이터 생성 시 10/20 기준 스냅샷으로 갱신 (실험 기간 신규 가입자 추가, 첫 온라인 구매일 갱신)
 
 - 구체적 날짜는 아래 7장 참고
 
@@ -130,6 +134,20 @@
 | quantity | INTEGER | 반품 수량 |
 | refund_amount | INTEGER | 환불 금액 | 
 | return_reason | STRING | `option_mismatch` (호수·컬러 불만), `change_of_mind` (단순 변심), `damaged` (파손), `wrong_delivery` (오배송) |
+
+### experiment_assignment
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| user_id | STRING | 회원 ID (PK) |
+| experiment_id | STRING | 실험 ID (`cart_gap_rec_2608`) |
+| variant | STRING | `A` / `B` / `C` |
+| assigned_datetime | DATETIME | 배정 시각 (KST, 무료배송 기준 미만 장바구니 첫 진입) |
+| platform | STRING | 배정 시 플랫폼 |
+| cart_value_at_assignment | INTEGER | 배정 시점 장바구니 금액 |
+| free_shipping_remaining_at_assignment | INTEGER | 배정 시점 무료배송까지 남은 금액 |
+
+- 실험 설계는 06 실험 설계서, 실험용 이벤트는 03 이벤트 로깅 설계서 6장 참고
 
 ### kpi_monthly
 
